@@ -294,15 +294,6 @@ section {
   border-radius: 30px;
 }
 
-.game-frame {
-  width: 100%;
-  aspect-ratio: 800 / 560;
-  border: 0;
-  border-radius: 16px;
-  background: #10161f;
-  display: block;
-}
-
 .game-bar {
   display: flex;
   justify-content: space-between;
@@ -316,6 +307,34 @@ section {
   color: var(--muted);
   font-size: 0.95rem;
   max-width: 560px;
+}
+
+/* Embedded game */
+#game {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  display: block;
+  border-radius: 16px;
+  background: #1d3a2a;
+  outline: none;
+}
+
+#game:focus {
+  box-shadow: 0 0 0 3px var(--cyan);
+}
+
+.contact-email {
+  display: inline-block;
+  margin-bottom: 25px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--cyan);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.contact-email:hover {
+  text-decoration: underline;
 }
 
 .contact {
@@ -671,21 +690,15 @@ footer {
     </p>
 
     <div class="game-box">
-      <iframe class="game-frame"
-              src="flood-fixer.html"
-              title="Flood Fixer game"
-              loading="lazy"></iframe>
+      <canvas id="game" width="800" height="600" tabindex="0"
+              aria-label="Flood Fixer game"></canvas>
 
       <div class="game-bar">
         <p>
-          Click inside the game first. Move with W, A, S, and D.
+          Click the game first. Move with W, A, S, and D.
           Hold Space next to a leak to fix it.
+          Press P to pause. A keyboard is needed to play.
         </p>
-
-        <a class="btn btn-primary" href="flood-fixer.html"
-           target="_blank" rel="noopener">
-          Play Full Screen ↗
-        </a>
       </div>
     </div>
 
@@ -698,17 +711,23 @@ footer {
     <div class="contact reveal">
 
       <h2 class="section-title">
-        Let’s connect<span>.</span>
+        Contact <span>me.</span>
       </h2>
 
       <p>
         Thank you for visiting my portfolio.
         I’m always open to learning opportunities,
         meaningful conversations, and new experiences.
+        You can reach me by email:
       </p>
 
-      <a class="btn btn-primary"
-         href="mailto:your-email@example.com">
+      <a class="contact-email" href="mailto:zaahmed327@gmail.com">
+        zaahmed327@gmail.com
+      </a>
+
+      <br>
+
+      <a class="btn btn-primary" href="mailto:zaahmed327@gmail.com">
         Send Me an Email ✉
       </a>
 
@@ -737,5 +756,114 @@ document.querySelectorAll(".reveal").forEach((element) => {
 });
 </script>
 
-</body>
-</html>
+<script>
+const cv = document.getElementById('game'), g = cv.getContext('2d');
+const W = 800, H = 600, L = 40, R = 760, T = 40, B = 560;
+const CELL = 20, COLS = 36, ROWS = 26, DURATION = 120;
+
+/* ---------- Map ---------- */
+const BUILD = [
+  {n:'Clinic',    x:100, y:100, w:90, h:70, c:'#e8eef2'},
+  {n:'School',    x:640, y:260, w:90, h:70, c:'#e6b866'},
+  {n:'Generator', x:355, y:440, w:90, h:70, c:'#a9b4bb'}
+];
+const HOUSES = [[260,110],[440,110],[110,290],[290,260],[470,320],[640,440]]
+  .map(([x,y]) => ({x, y, w:60, h:50}));
+const FENCES = [[180,230],[370,210],[210,420],[520,450]]
+  .map(([x,y]) => ({x, y, w:80, h:10}));
+const SOLID = [...BUILD, ...HOUSES, ...FENCES];
+
+const STAGE_NAMES = ['Dry','Damp','Flooded','Destroyed'];
+const STAGE_COLORS = ['#4caf50','#e8c53a','#f08a24','#e5484d'];
+const STAGE_POINTS = [300,150,50,0];
+const LEAK = {
+  small: {fix:2, speed:60,  dmg:1,   pts:10, r:8},
+  big:   {fix:4, speed:120, dmg:2.5, pts:25, r:13}
+};
+
+/* ---------- Water grid ---------- */
+function cellHit(r, c, o){
+  const x = L + c*CELL, y = T + r*CELL;
+  return x < o.x+o.w && x+CELL > o.x && y < o.y+o.h && y+CELL > o.y;
+}
+const grid = [];
+for(let r=0; r<ROWS; r++){
+  grid.push([]);
+  for(let c=0; c<COLS; c++){
+    let blocked=false, cost=1, bi=-1;
+    HOUSES.forEach(h => { if(cellHit(r,c,h)) blocked=true; });
+    BUILD.forEach((b,i) => { if(cellHit(r,c,b)){ blocked=true; bi=i; } });
+    FENCES.forEach(f => { if(cellHit(r,c,f)) cost=2; });
+    grid[r].push({blocked, cost, bi});
+  }
+}
+const DIRS = [[1,0],[-1,0],[0,1],[0,-1]];
+
+function findPath(sr, sc){
+  const N = ROWS*COLS;
+  const dist = Array(N).fill(1e9), prev = Array(N).fill(-1), done = Array(N).fill(false);
+  if(grid[sr][sc].blocked) return null;
+  dist[sr*COLS+sc] = 0;
+  for(;;){
+    let u=-1, best=1e9;
+    for(let i=0;i<N;i++) if(!done[i] && dist[i]<best){ best=dist[i]; u=i; }
+    if(u<0) break;
+    done[u]=true;
+    const r=(u/COLS)|0, c=u%COLS;
+    for(const [dr,dc] of DIRS){
+      const nr=r+dr, nc=c+dc;
+      if(nr<0||nc<0||nr>=ROWS||nc>=COLS) continue;
+      const cell=grid[nr][nc];
+      if(cell.blocked) continue;
+      const v=nr*COLS+nc, nd=dist[u]+cell.cost;
+      if(nd<dist[v]){ dist[v]=nd; prev[v]=u; }
+    }
+  }
+  let bestB=-1, bestEnd=-1, bestD=1e9;
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    const i=r*COLS+c;
+    if(dist[i]>=1e9 || dist[i]>=bestD) continue;
+    for(const [dr,dc] of DIRS){
+      const nr=r+dr, nc=c+dc;
+      if(nr<0||nc<0||nr>=ROWS||nc>=COLS) continue;
+      const b=grid[nr][nc].bi;
+      if(b>=0){ bestD=dist[i]; bestB=b; bestEnd=i; }
+    }
+  }
+  if(bestB<0) return null;
+  const path=[];
+  for(let i=bestEnd;i>=0;i=prev[i]) path.push({r:(i/COLS)|0, c:i%COLS});
+  path.reverse();
+  return {path, b:bestB};
+}
+
+/* ---------- State ---------- */
+let S=null, state='start', keys={}, last=performance.now();
+
+function newGame(){
+  S = {
+    t:0, leakPts:0, fixed:0, spawnIn:2, leaks:[], spots:[], patches:[],
+    water:[0,0,0], stage:[0,0,0], msg:null, lost:-1, p:{x:400,y:300},
+    target:null, flash:0, nextFlash:15+Math.random()*10, endInfo:null,
+    rain:Array.from({length:70},()=>({x:Math.random()*W, y:Math.random()*H, s:500+Math.random()*300}))
+  };
+  state='play';
+}
+function toast(t){ S.msg={t, left:2.5}; }
+const stageOf = w => w>=40?3 : w>=25?2 : w>=10?1 : 0;
+
+function spawnLeak(){
+  for(let k=0;k<40;k++){
+    const side=(Math.random()*4)|0;
+    let x,y,r,c;
+    if(side===0){ x=L+30+Math.random()*(R-L-60); y=T; r=0; c=Math.floor((x-L)/CELL); }
+    else if(side===1){ x=L+30+Math.random()*(R-L-60); y=B; r=ROWS-1; c=Math.floor((x-L)/CELL); }
+    else if(side===2){ x=L; y=T+30+Math.random()*(B-T-60); c=0; r=Math.floor((y-T)/CELL); }
+    else { x=R; y=T+30+Math.random()*(B-T-60); c=COLS-1; r=Math.floor((y-T)/CELL); }
+    c=Math.max(0,Math.min(COLS-1,c)); r=Math.max(0,Math.min(ROWS-1,r));
+    if(S.leaks.some(l=>!l.fixed && Math.hypot(l.x-x,l.y-y)<100)) continue;
+    if(S.spots.some(s=>s.until>S.t && Math.hypot(s.x-x,s.y-y)<40)) continue;
+    const res=findPath(r,c);
+    if(!res) continue;
+    const big=Math.random()<0.3;
+    S.leaks.push({x,y,big,def:big?LEAK.big
