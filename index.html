@@ -123,7 +123,8 @@ h1 span {
 .hero p,
 .about-text,
 .card p,
-.contact p {
+.contact p,
+.section-note {
   color: var(--muted);
 }
 
@@ -166,7 +167,8 @@ h1 span {
 .profile-card,
 .card,
 .info,
-.contact {
+.contact,
+.game-box {
   border: 1px solid var(--line);
   background: linear-gradient(145deg, #ffffff12, #ffffff03);
 }
@@ -257,6 +259,10 @@ section {
   margin-bottom: 10px;
 }
 
+.card .btn {
+  margin-top: 18px;
+}
+
 .skills {
   display: flex;
   flex-wrap: wrap;
@@ -269,6 +275,47 @@ section {
   background: #8b5cf611;
   border-radius: 100px;
   color: #ddd6fe;
+}
+
+/* My Documents and My Game */
+.section-note {
+  max-width: 640px;
+  margin: -20px 0 35px;
+}
+
+.docs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.game-box {
+  padding: 22px;
+  border-radius: 30px;
+}
+
+.game-frame {
+  width: 100%;
+  aspect-ratio: 800 / 560;
+  border: 0;
+  border-radius: 16px;
+  background: #10161f;
+  display: block;
+}
+
+.game-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 18px;
+}
+
+.game-bar p {
+  color: var(--muted);
+  font-size: 0.95rem;
+  max-width: 560px;
 }
 
 .contact {
@@ -316,7 +363,8 @@ footer {
     grid-template-columns: 1fr;
   }
 
-  .cards {
+  .cards,
+  .docs-grid {
     grid-template-columns: 1fr;
   }
 
@@ -335,6 +383,20 @@ footer {
   .contact {
     padding: 35px 20px;
   }
+
+  .game-box {
+    padding: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .profile-card {
+    animation: none;
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
 }
 </style>
 </head>
@@ -349,6 +411,8 @@ footer {
       <li><a href="#about">About</a></li>
       <li><a href="#education">Education</a></li>
       <li><a href="#skills">Skills</a></li>
+      <li><a href="#documents">My Documents</a></li>
+      <li><a href="#game">My Game</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
   </div>
@@ -543,6 +607,88 @@ footer {
       </div>
 
     </div>
+  </div>
+</section>
+
+<section id="documents">
+  <div class="container reveal">
+
+    <h2 class="section-title">
+      My <span>documents.</span>
+    </h2>
+
+    <p class="section-note">
+      My game project documents, including the Snake game analysis,
+      my own game design, and my AI prompt.
+    </p>
+
+    <div class="docs-grid">
+
+      <div class="card">
+        <div class="icon">📄</div>
+        <h3>Let’s Make a Game</h3>
+        <p>
+          My full project document. It includes my Snake game analysis,
+          the design of my own game, Flood Fixer, and my AI prompt.
+        </p>
+        <a class="btn btn-primary"
+           href="https://docs.google.com/document/d/1Q8n6bZQrZ7UPKtF8Sse9vzoyARNoPU5jBs18yT9bq14/edit?usp=sharing"
+           target="_blank" rel="noopener">
+          Open the Document ↗
+        </a>
+      </div>
+
+      <div class="card">
+        <div class="icon">🧠</div>
+        <h3>Game Analysis and Design</h3>
+        <p>
+          Inside the document I explain how Snake works, then describe
+          my own game: how the player wins or loses, the controls,
+          the screen, and the scoring.
+        </p>
+        <a class="btn btn-secondary"
+           href="https://docs.google.com/document/d/1Q8n6bZQrZ7UPKtF8Sse9vzoyARNoPU5jBs18yT9bq14/edit?usp=sharing"
+           target="_blank" rel="noopener">
+          Read More ↗
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="game">
+  <div class="container reveal">
+
+    <h2 class="section-title">
+      My <span>game.</span>
+    </h2>
+
+    <p class="section-note">
+      Flood Fixer is a game I designed. A storm is flooding a village, and I
+      run to each leak in the flood wall to plug it before the water
+      ruins the clinic, the school, and the generator.
+    </p>
+
+    <div class="game-box">
+      <iframe class="game-frame"
+              src="flood-fixer.html"
+              title="Flood Fixer game"
+              loading="lazy"></iframe>
+
+      <div class="game-bar">
+        <p>
+          Click inside the game first. Move with W, A, S, and D.
+          Hold Space next to a leak to fix it.
+        </p>
+
+        <a class="btn btn-primary" href="flood-fixer.html"
+           target="_blank" rel="noopener">
+          Play Full Screen ↗
+        </a>
+      </div>
+    </div>
+
   </div>
 </section>
 
