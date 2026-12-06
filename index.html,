@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Zubair Ahmad | Portfolio</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
@@ -28,9 +27,7 @@
 
 body {
   font-family: Inter, sans-serif;
-  background:
-    radial-gradient(circle at 80% 10%, #27204d, transparent 30%),
-    var(--bg);
+  background: radial-gradient(circle at 80% 10%, #27204d, transparent 30%), var(--bg);
   color: var(--text);
   line-height: 1.7;
 }
@@ -123,7 +120,8 @@ h1 span {
 .hero p,
 .about-text,
 .card p,
-.contact p {
+.contact p,
+.section-note {
   color: var(--muted);
 }
 
@@ -152,31 +150,27 @@ h1 span {
   background: linear-gradient(135deg, var(--purple), #6366f1);
   color: white;
 }
-
 .btn-secondary {
   color: white;
   border: 1px solid var(--line);
 }
-
 .btn:hover {
   transform: translateY(-5px);
   box-shadow: 0 12px 35px #0006;
 }
-
 .profile-card,
 .card,
 .info,
-.contact {
+.contact,
+.game-box {
   border: 1px solid var(--line);
   background: linear-gradient(145deg, #ffffff12, #ffffff03);
 }
-
 .profile-card {
   padding: 35px;
   border-radius: 30px;
   animation: float 6s ease-in-out infinite;
 }
-
 .avatar {
   width: 180px;
   height: 180px;
@@ -188,81 +182,69 @@ h1 span {
   font-weight: 800;
   background: linear-gradient(135deg, var(--purple), var(--cyan));
 }
-
 .profile-card h3,
 .profile-card p {
   text-align: center;
 }
-
 .profile-card p {
   color: var(--muted);
 }
-
 section {
   padding: 110px 0;
 }
-
 .section-title {
   font-size: clamp(2rem, 4vw, 3.5rem);
   letter-spacing: -2px;
   margin-bottom: 40px;
 }
-
 .about-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 45px;
 }
-
 .info-list {
   display: grid;
   gap: 15px;
 }
-
 .info {
   padding: 18px 20px;
   border-radius: 16px;
 }
-
 .info strong {
   display: block;
   color: var(--cyan);
   font-size: 0.8rem;
   text-transform: uppercase;
 }
-
 .cards {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
 }
-
 .card {
   padding: 28px;
   border-radius: 22px;
   transition: 0.35s;
 }
-
 .card:hover {
   transform: translateY(-8px);
   border-color: var(--purple);
 }
-
 .icon {
   font-size: 2rem;
   margin-bottom: 15px;
 }
-
 .card h3 {
   margin-bottom: 10px;
 }
-
+.card .btn {
+  margin-top: 18px;
+}
 .skills {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
 }
-
 .skill {
   padding: 12px 18px;
   border: 1px solid #8b5cf655;
@@ -270,142 +252,372 @@ section {
   border-radius: 100px;
   color: #ddd6fe;
 }
-
+/* My Documents and My Game */
+.section-note {
+  max-width: 640px;
+  margin: -20px 0 35px;
+}
+.docs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+.game-box {
+  padding: 22px;
+  border-radius: 30px;
+}
+.game-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 18px;
+}
+.game-bar p {
+  color: var(--muted);
+  font-size: 0.95rem;
+  max-width: 560px;
+}
+#gameCanvas {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  display: block;
+  border-radius: 16px;
+  background: #1d3a2a;
+  outline: none;
+}
+#gameCanvas:focus {
+  box-shadow: 0 0 0 3px var(--cyan);
+}
+.contact-email {
+  display: inline-block;
+  margin-bottom: 25px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--cyan);
+  text-decoration: none;
+  word-break: break-all;
+}
+.contact-email:hover {
+  text-decoration: underline;
+}
 .contact {
   padding: 55px;
   border-radius: 30px;
   text-align: center;
 }
-
 .contact p {
   max-width: 600px;
   margin: 0 auto 25px;
 }
-
 footer {
   text-align: center;
   padding: 30px;
   border-top: 1px solid var(--line);
   color: var(--muted);
 }
-
 .reveal {
   opacity: 0;
   transform: translateY(35px);
   transition: 0.8s;
 }
-
 .reveal.show {
   opacity: 1;
   transform: translateY(0);
 }
-
 @keyframes float {
   0%, 100% {
     transform: translateY(0);
   }
-
   50% {
     transform: translateY(-15px);
   }
 }
-
 @media (max-width: 800px) {
   .hero-grid,
   .about-grid {
     grid-template-columns: 1fr;
   }
-
-  .cards {
+  .cards,
+  .docs-grid {
     grid-template-columns: 1fr;
   }
-
   nav ul {
     gap: 10px;
   }
-
   nav a {
     font-size: 0.75rem;
   }
-
   h1 {
     letter-spacing: -2px;
   }
-
   .contact {
     padding: 35px 20px;
+  }
+  .game-box {
+    padding: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .profile-card {
+    animation: none;
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Data Detectives section */
+#data-detectives .dd-intro {
+  max-width: 760px;
+  color: var(--muted);
+  margin: -20px 0 35px;
+}
+#data-detectives .dd-hero-card {
+  padding: 34px;
+  border: 1px solid rgba(34,211,238,0.22);
+  border-radius: 28px;
+  background: linear-gradient(135deg, rgba(34,211,238,0.10), rgba(139,92,246,0.10) 55%, rgba(255,255,255,0.025));
+  margin-bottom: 24px;
+}
+#data-detectives .dd-kicker {
+  color: var(--cyan);
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+#data-detectives .dd-hero-card h3 {
+  font-size: clamp(1.6rem, 3vw, 2.5rem);
+  line-height: 1.2;
+  margin-bottom: 14px;
+}
+#data-detectives .dd-hero-card p,
+#data-detectives .dd-card p,
+#data-detectives .dd-note {
+  color: var(--muted);
+}
+#data-detectives .dd-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 24px 0;
+}
+#data-detectives .dd-stat {
+  border: 1px solid var(--line);
+  background: rgba(8,11,20,0.48);
+  border-radius: 16px;
+  padding: 17px;
+}
+#data-detectives .dd-stat strong {
+  display: block;
+  color: var(--cyan);
+  font-size: clamp(1.35rem, 2vw, 1.9rem);
+  line-height: 1.2;
+  margin-bottom: 5px;
+}
+#data-detectives .dd-stat span {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+#data-detectives .dd-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 20px;
+  align-items: stretch;
+}
+#data-detectives .dd-card {
+  border: 1px solid var(--line);
+  background: linear-gradient(145deg, #ffffff12, #ffffff03);
+  border-radius: 22px;
+  padding: 27px;
+}
+#data-detectives .dd-card h3 {
+  margin-bottom: 12px;
+}
+#data-detectives .dd-card h4 {
+  color: var(--cyan);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin: 20px 0 8px;
+}
+#data-detectives .dd-list {
+  padding-left: 20px;
+  color: var(--muted);
+}
+#data-detectives .dd-list li {
+  margin: 7px 0;
+}
+#data-detectives .dd-clue {
+  border-left: 3px solid var(--cyan);
+  background: rgba(34,211,238,0.07);
+  border-radius: 0 14px 14px 0;
+  padding: 17px 19px;
+  margin-top: 18px;
+}
+#data-detectives .dd-clue strong {
+  color: var(--cyan);
+  font-size: 1.18rem;
+}
+#data-detectives .dd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+#data-detectives .dd-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 100px;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: 0.25s;
+}
+#data-detectives .dd-link-primary {
+  background: linear-gradient(135deg, var(--purple), #6366f1);
+  color: white;
+}
+#data-detectives .dd-link-secondary {
+  color: white;
+  border: 1px solid var(--line);
+}
+#data-detectives .dd-link:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px #0005;
+}
+#data-detectives .dd-file-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+#data-detectives .dd-file {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 14px;
+  background: rgba(8,11,20,0.38);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+#data-detectives .dd-file span {
+  color: var(--muted);
+  font-size: 0.78rem;
+  display: block;
+}
+#data-detectives .dd-roadmap {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+#data-detectives .dd-assignment {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255,255,255,0.025);
+  padding: 16px;
+}
+#data-detectives .dd-assignment strong {
+  display: block;
+  margin-bottom: 6px;
+}
+#data-detectives .dd-assignment p {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+#data-detectives .dd-status {
+  display: inline-block;
+  color: var(--cyan);
+  border: 1px solid rgba(34,211,238,0.3);
+  background: rgba(34,211,238,0.08);
+  border-radius: 100px;
+  padding: 3px 9px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+#data-detectives .dd-status-upcoming {
+  color: var(--muted);
+  border-color: var(--line);
+  background: rgba(255,255,255,0.03);
+}
+#data-detectives .dd-drive-note {
+  font-size: 0.82rem;
+  margin-top: 12px;
+  color: var(--muted);
+}
+@media (max-width: 900px) {
+  #data-detectives .dd-grid {
+    grid-template-columns: 1fr;
+  }
+  #data-detectives .dd-roadmap {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  #data-detectives .dd-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #data-detectives .dd-hero-card,
+  #data-detectives .dd-card {
+    padding: 22px;
+  }
+  #data-detectives .dd-roadmap {
+    grid-template-columns: 1fr 1fr;
   }
 }
 </style>
 </head>
-
 <body>
-
 <nav>
   <div class="container nav-inner">
     <div class="logo">Zubair<span>.</span></div>
-
     <ul>
       <li><a href="#about">About</a></li>
       <li><a href="#education">Education</a></li>
       <li><a href="#skills">Skills</a></li>
+      <li><a href="#documents">My Documents</a></li>
+      <li><a href="#data-detectives">Data Detectives</a></li>
+      <li><a href="#game">My Game</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
   </div>
 </nav>
-
 <header class="hero container">
   <div class="hero-grid">
-
     <div class="reveal">
       <div class="eyebrow">Welcome to my portfolio</div>
-
-      <h1>
-        Building my<br>
-        future with <span>purpose.</span>
-      </h1>
-
+      <h1>Building my<br>future with <span>purpose.</span></h1>
       <p>
         I’m Zubair Ahmad, an Integrated Business Management
         student at Dong-A University in South Korea.
         I’m passionate about leadership, teamwork,
         learning, and personal growth.
       </p>
-
       <div class="buttons">
-        <a class="btn btn-primary" href="#about">
-          Explore My Story ↗
-        </a>
-
-        <a class="btn btn-secondary" href="#contact">
-          Get In Touch
-        </a>
+        <a class="btn btn-primary" href="#about">Explore My Story ↗</a>
+        <a class="btn btn-secondary" href="#contact">Get In Touch</a>
       </div>
     </div>
-
     <div class="profile-card reveal">
       <div class="avatar">ZA</div>
-
       <h3>Zubair Ahmad</h3>
-
-      <p>
-        Business Management Student<br>
-        South Korea
-      </p>
+      <p>Business Management Student<br>South Korea</p>
     </div>
-
   </div>
 </header>
-
 <section id="about">
   <div class="container reveal">
-
-    <h2 class="section-title">
-      A little <span>about me.</span>
-    </h2>
-
+    <h2 class="section-title">A little <span>about me.</span></h2>
     <div class="about-grid">
-
       <div class="about-text">
         <p>
           I am an international student studying
@@ -413,85 +625,55 @@ footer {
           My goal is to develop strong business knowledge,
           practical skills, and confidence.
         </p>
-
         <br>
-
         <p>
           I believe discipline, communication,
           leadership, and continuous learning
           are the foundation of meaningful success.
         </p>
       </div>
-
       <div class="info-list">
-
         <div class="info">
           <strong>Location</strong>
           Busan, South Korea
         </div>
-
         <div class="info">
           <strong>Field</strong>
           Integrated Business Management
         </div>
-
         <div class="info">
           <strong>Languages</strong>
           Urdu, English, Punjabi
         </div>
-
       </div>
     </div>
   </div>
 </section>
-
 <section id="education">
   <div class="container reveal">
-
-    <h2 class="section-title">
-      My <span>journey.</span>
-    </h2>
-
+    <h2 class="section-title">My <span>journey.</span></h2>
     <div class="cards">
-
       <div class="card">
         <div class="icon">🎓</div>
         <h3>University Education</h3>
-        <p>
-          Studying Integrated Business Management
-          at Dong-A University, South Korea.
-        </p>
+        <p>Studying Integrated Business Management at Dong-A University, South Korea.</p>
       </div>
-
       <div class="card">
         <div class="icon">🌍</div>
         <h3>International Experience</h3>
-        <p>
-          Learning and growing in a multicultural
-          environment while studying abroad.
-        </p>
+        <p>Learning and growing in a multicultural environment while studying abroad.</p>
       </div>
-
       <div class="card">
         <div class="icon">🚀</div>
         <h3>Future Goals</h3>
-        <p>
-          Developing business expertise and
-          building a successful professional career.
-        </p>
+        <p>Developing business expertise and building a successful professional career.</p>
       </div>
-
     </div>
   </div>
 </section>
-
 <section id="skills">
   <div class="container reveal">
-
-    <h2 class="section-title">
-      My <span>strengths.</span>
-    </h2>
-
+    <h2 class="section-title">My <span>strengths.</span></h2>
     <div class="skills">
       <span class="skill">Leadership</span>
       <span class="skill">Teamwork</span>
@@ -501,79 +683,297 @@ footer {
       <span class="skill">Time Management</span>
       <span class="skill">Continuous Learning</span>
     </div>
-
   </div>
 </section>
-
 <section>
   <div class="container reveal">
-
-    <h2 class="section-title">
-      Beyond <span>academics.</span>
-    </h2>
-
+    <h2 class="section-title">Beyond <span>academics.</span></h2>
     <div class="cards">
-
       <div class="card">
         <div class="icon">⚽</div>
         <h3>Sports</h3>
-        <p>
-          Sports help me develop discipline,
-          teamwork, and a competitive mindset.
-        </p>
+        <p>Sports help me develop discipline, teamwork, and a competitive mindset.</p>
       </div>
-
       <div class="card">
         <div class="icon">📚</div>
         <h3>Learning</h3>
-        <p>
-          I enjoy learning new skills,
-          improving communication, and
-          exploring business ideas.
-        </p>
+        <p>I enjoy learning new skills, improving communication, and exploring business ideas.</p>
       </div>
-
       <div class="card">
         <div class="icon">🤝</div>
         <h3>People</h3>
-        <p>
-          I value cooperation, respect,
-          and learning from different people.
-        </p>
+        <p>I value cooperation, respect, and learning from different people.</p>
       </div>
-
     </div>
   </div>
 </section>
-
+<section id="documents">
+  <div class="container reveal">
+    <h2 class="section-title">My <span>documents.</span></h2>
+    <p class="section-note">
+      My game project documents, including the Snake game analysis,
+      my own game design, and my AI prompt.
+    </p>
+    <div class="docs-grid">
+      <div class="card">
+        <div class="icon">📄</div>
+        <h3>Let’s Make a Game</h3>
+        <p>
+          My full project document. It includes my Snake game analysis,
+          the design of my own game, Flood Fixer, and my AI prompt.
+        </p>
+        <a class="btn btn-primary"
+           href="https://docs.google.com/document/d/1Q8n6bZQrZ7UPKtF8Sse9vzoyARNoPU5jBs18yT9bq14/edit?usp=sharing"
+           target="_blank" rel="noopener">
+          Open the Document ↗
+        </a>
+      </div>
+      <div class="card">
+        <div class="icon">🧠</div>
+        <h3>Game Analysis and Design</h3>
+        <p>
+          Inside the document I explain how Snake works, then describe
+          my own game: how the player wins or loses, the controls,
+          the screen, and the scoring.
+        </p>
+        <a class="btn btn-secondary"
+           href="https://docs.google.com/document/d/1Q8n6bZQrZ7UPKtF8Sse9vzoyARNoPU5jBs18yT9bq14/edit?usp=sharing"
+           target="_blank" rel="noopener">
+          Read More ↗
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="data-detectives">
+  <div class="container reveal">
+    <h2 class="section-title">Data <span>Detectives.</span></h2>
+    <p class="dd-intro">
+      An ongoing data-analysis project for my university course.
+      In this project, I work as a Junior Data Analyst for the
+      Terra Galactic Federation (TGF), investigate datasets,
+      clean and analyse records, build HTML tools, and document
+      evidence that helps solve each mystery.
+    </p>
+    <div class="dd-hero-card">
+      <div class="dd-kicker">University Project · Data Analysis · 2075 Case Files</div>
+      <h3>Data Detectives: A Space Dilemma Mystery</h3>
+      <p>
+        My goal is to use evidence from datasets instead of guessing.
+        I inspect the records, identify data-quality problems,
+        explain my cleaning decisions, calculate useful statistics,
+        and follow unusual details to discover clues.
+      </p>
+      <div class="dd-actions">
+        <a class="dd-link dd-link-primary"
+           href="tools/data-detective-csv-inspector.html"
+           target="_blank" rel="noopener">
+          Open Assignment 1 Analysis Tool ↗
+        </a>
+        <!-- Replace this URL with your shared Google Drive folder link. -->
+        <a class="dd-link dd-link-secondary"
+           href="YOUR_GOOGLE_DRIVE_FOLDER_LINK"
+           target="_blank" rel="noopener">
+          Open Project Google Drive Folder ↗
+        </a>
+      </div>
+      <p class="dd-drive-note">
+        Replace YOUR_GOOGLE_DRIVE_FOLDER_LINK in this HTML with the
+        shareable link to your Data Detectives project folder.
+        Keep the folder accessible to your professor.
+      </p>
+    </div>
+    <div class="dd-stats" aria-label="Assignment 1 dataset summary">
+      <div class="dd-stat"><strong>1,008</strong><span>Original records</span></div>
+      <div class="dd-stat"><strong>1,000</strong><span>Cleaned records</span></div>
+      <div class="dd-stat"><strong>8</strong><span>Exact duplicates removed</span></div>
+      <div class="dd-stat"><strong>16</strong><span>Dataset columns</span></div>
+    </div>
+    <div class="dd-grid">
+      <div class="dd-card">
+        <div class="dd-kicker">Assignment 1 · Resource Allocation Records</div>
+        <h3>Investigating the Resource Allocation Dataset</h3>
+        <p>
+          For Assignment 1, I analysed resource requests made by
+          TGF departments. I reviewed the original dataset,
+          removed exact duplicate rows, kept uncertain values
+          unchanged, and used descriptive statistics to understand
+          resource requests and approval patterns.
+        </p>
+        <h4>My report: R1–R4</h4>
+        <ul class="dd-list">
+          <li><strong>R1 – Dataset summary:</strong> explained the dataset, its fields, departments, categories, and date range.</li>
+          <li><strong>R2 – Data cleaning:</strong> documented duplicate removal, missing values, negative amounts, and decisions not to guess or overwrite uncertain information.</li>
+          <li><strong>R3 – Statistics and charts:</strong> examined requested amounts, approval status, department totals, and unusual destination names.</li>
+          <li><strong>R4 – Questions and findings:</strong> investigated unusual transactions and explained how the clue was discovered.</li>
+        </ul>
+        <div class="dd-clue">
+          <div class="dd-kicker">Clue discovered · Assignment 1</div>
+          <strong>L. Valentine</strong>
+          <p>
+            The name appeared in the notes for transaction P-0456.
+            The record was marked Approved, listed the reviewer
+            as “Not Recorded”, used the destination “Restricted”,
+            and mentioned a manual override with the approval
+            reference withheld.
+          </p>
+        </div>
+      </div>
+      <div class="dd-card">
+        <div class="dd-kicker">Project files</div>
+        <h3>Assignment 1 Documentation</h3>
+        <p>
+          My supporting files are organised in the
+          Data Detectives Google Drive project folder.
+        </p>
+        <div class="dd-file-list">
+          <div class="dd-file">
+            📄
+            <div>
+              <strong>Assignment 1 Report</strong>
+              <span>R1–R4 analysis and findings</span>
+            </div>
+          </div>
+          <div class="dd-file">
+            🧾
+            <div>
+              <strong>Assignment 1 Change Log</strong>
+              <span>Records the 8 duplicate rows removed and checks performed</span>
+            </div>
+          </div>
+          <div class="dd-file">
+            🔎
+            <div>
+              <strong>Clue Documentation</strong>
+              <span>Progress notes for the L. Valentine discovery</span>
+            </div>
+          </div>
+          <div class="dd-file">
+            📊
+            <div>
+              <strong>Original and Cleaned CSV</strong>
+              <span>Source dataset and cleaned dataset</span>
+            </div>
+          </div>
+          <div class="dd-file">
+            💻
+            <div>
+              <strong>HTML CSV Inspector</strong>
+              <span>Interactive tool stored in this GitHub repository</span>
+            </div>
+          </div>
+        </div>
+        <h4>What the HTML tool does</h4>
+        <ul class="dd-list">
+          <li>Loads a CSV dataset from my computer.</li>
+          <li>Searches, filters, sorts, and displays records.</li>
+          <li>Checks for duplicates, missing values, and conflicting IDs.</li>
+          <li>Calculates descriptive statistics and identifies IQR outliers.</li>
+          <li>Exports cleaned data and a change-log CSV.</li>
+        </ul>
+        <div class="dd-actions">
+          <a class="dd-link dd-link-primary"
+             href="tools/data-detective-csv-inspector.html"
+             target="_blank" rel="noopener">
+            Launch CSV Inspector ↗
+          </a>
+          <a class="dd-link dd-link-secondary"
+             href="YOUR_GOOGLE_DRIVE_FOLDER_LINK"
+             target="_blank" rel="noopener">
+            View Project Files ↗
+          </a>
+        </div>
+      </div>
+    </div>
+    <h3 style="margin-top:38px; font-size:1.35rem;">
+      Semester project progress
+    </h3>
+    <p class="dd-note">
+      The project can include up to five assignments.
+      I will add each new tool, report, and Drive folder link
+      here as the semester progresses.
+    </p>
+    <div class="dd-roadmap">
+      <div class="dd-assignment">
+        <span class="dd-status">Assignment 1</span>
+        <strong>Resource Allocation</strong>
+        <p>Report, cleaning log, clue documentation, and CSV Inspector.</p>
+      </div>
+      <div class="dd-assignment">
+        <span class="dd-status">Assignment 2</span>
+        <strong>Home Sweet Home</strong>
+        <p>Google Sheets analysis of stationary homes in Alpha Centauri: FILTER tabs, occupancy rates and the Questions tab.</p>
+        <p style="margin-top:8px;">Clue discovered: <strong>Project Slipstream</strong></p>
+        <p style="margin-top:12px;">
+          <a class="dd-link dd-link-secondary"
+             href="https://drive.google.com/drive/folders/1JCv0jzc0htueS-MLcVP2WogocVEf8U2M"
+             target="_blank" rel="noopener">
+            Open Assignment 2 Folder ↗
+          </a>
+        </p>
+      </div>
+      <div class="dd-assignment">
+        <span class="dd-status dd-status-upcoming">Upcoming</span>
+        <strong>Assignment 3</strong>
+        <p>Tool and project files will be added here.</p>
+      </div>
+      <div class="dd-assignment">
+        <span class="dd-status dd-status-upcoming">Upcoming</span>
+        <strong>Assignment 4</strong>
+        <p>Tool and project files will be added here.</p>
+      </div>
+      <div class="dd-assignment">
+        <span class="dd-status dd-status-upcoming">Upcoming</span>
+        <strong>Assignment 5</strong>
+        <p>Tool and project files will be added here.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="game">
+  <div class="container reveal">
+    <h2 class="section-title">My <span>game.</span></h2>
+    <p class="section-note">
+      Flood Fixer is a game I designed. A storm is flooding a village,
+      and I run to each leak in the flood wall to plug it before
+      the water ruins the clinic, the school, and the generator.
+    </p>
+    <div class="game-box">
+      <canvas id="gameCanvas" width="800" height="600" tabindex="0"
+              aria-label="Flood Fixer game"></canvas>
+      <div class="game-bar">
+        <p>
+          Click the game first. Move with W, A, S, and D.
+          Hold Space next to a leak to fix it.
+          Press P to pause. A keyboard is needed to play.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
 <section id="contact">
   <div class="container">
-
     <div class="contact reveal">
-
-      <h2 class="section-title">
-        Let’s connect<span>.</span>
-      </h2>
-
+      <h2 class="section-title">Contact <span>me.</span></h2>
       <p>
         Thank you for visiting my portfolio.
         I’m always open to learning opportunities,
         meaningful conversations, and new experiences.
+        You can reach me by email:
       </p>
-
-      <a class="btn btn-primary"
-         href="mailto:your-email@example.com">
+      <a class="contact-email" href="mailto:zaahmed327@gmail.com">
+        zaahmed327@gmail.com
+      </a>
+      <br>
+      <a class="btn btn-primary" href="mailto:zaahmed327@gmail.com">
         Send Me an Email ✉
       </a>
-
     </div>
   </div>
 </section>
-
 <footer>
   © 2026 Zubair Ahmad · Designed with passion and purpose.
 </footer>
-
 <script>
 const observer = new IntersectionObserver(
   (entries) => {
@@ -585,11 +985,660 @@ const observer = new IntersectionObserver(
   },
   { threshold: 0.12 }
 );
-
 document.querySelectorAll(".reveal").forEach((element) => {
   observer.observe(element);
 });
 </script>
-
+<script>
+const cv = document.getElementById("gameCanvas"), g = cv.getContext('2d');
+const W = 800, H = 600, L = 40, R = 760, T = 40, B = 560;
+const CELL = 20, COLS = 36, ROWS = 26, DURATION = 120;
+/* ---------- Map ---------- */
+const BUILD = [
+  {n:'Clinic', x:100, y:100, w:90, h:70, c:'#e8eef2'},
+  {n:'School', x:640, y:260, w:90, h:70, c:'#e6b866'},
+  {n:'Generator', x:355, y:440, w:90, h:70, c:'#a9b4bb'}
+];
+const HOUSES = [[260,110],[440,110],[110,290],[290,260],[470,320],[640,440]]
+  .map(([x,y]) => ({x, y, w:60, h:50}));
+const FENCES = [[180,230],[370,210],[210,420],[520,450]]
+  .map(([x,y]) => ({x, y, w:80, h:10}));
+const SOLID = [...BUILD, ...HOUSES, ...FENCES];
+const STAGE_NAMES = ['Dry','Damp','Flooded','Destroyed'];
+const STAGE_COLORS = ['#4caf50','#e8c53a','#f08a24','#e5484d'];
+const STAGE_POINTS = [300,150,50,0];
+const LEAK = {
+  small: {fix:2, speed:60, dmg:1, pts:10, r:8},
+  big: {fix:4, speed:120, dmg:2.5, pts:25, r:13}
+};
+/* ---------- Water grid ---------- */
+function cellHit(r, c, o){
+  const x = L + c*CELL, y = T + r*CELL;
+  return x < o.x+o.w && x+CELL > o.x &&
+         y < o.y+o.h && y+CELL > o.y;
+}
+const grid = [];
+for(let r=0; r<ROWS; r++){
+  grid.push([]);
+  for(let c=0; c<COLS; c++){
+    let blocked=false, cost=1, bi=-1;
+    HOUSES.forEach(h => {
+      if(cellHit(r,c,h)) blocked=true;
+    });
+    BUILD.forEach((b,i) => {
+      if(cellHit(r,c,b)){
+        blocked=true;
+        bi=i;
+      }
+    });
+    FENCES.forEach(f => {
+      if(cellHit(r,c,f)) cost=2;
+    });
+    grid[r].push({blocked, cost, bi});
+  }
+}
+const DIRS = [[1,0],[-1,0],[0,1],[0,-1]];
+function findPath(sr, sc){
+  const N = ROWS*COLS;
+  const dist = Array(N).fill(1e9);
+  const prev = Array(N).fill(-1);
+  const done = Array(N).fill(false);
+  if(grid[sr][sc].blocked) return null;
+  dist[sr*COLS+sc] = 0;
+  for(;;){
+    let u=-1, best=1e9;
+    for(let i=0;i<N;i++){
+      if(!done[i] && dist[i]<best){
+        best=dist[i];
+        u=i;
+      }
+    }
+    if(u<0) break;
+    done[u]=true;
+    const r=(u/COLS)|0, c=u%COLS;
+    for(const [dr,dc] of DIRS){
+      const nr=r+dr, nc=c+dc;
+      if(nr<0||nc<0||nr>=ROWS||nc>=COLS) continue;
+      const cell=grid[nr][nc];
+      if(cell.blocked) continue;
+      const v=nr*COLS+nc, nd=dist[u]+cell.cost;
+      if(nd<dist[v]){
+        dist[v]=nd;
+        prev[v]=u;
+      }
+    }
+  }
+  let bestB=-1, bestEnd=-1, bestD=1e9;
+  for(let r=0;r<ROWS;r++){
+    for(let c=0;c<COLS;c++){
+      const i=r*COLS+c;
+      if(dist[i]>=1e9 || dist[i]>=bestD) continue;
+      for(const [dr,dc] of DIRS){
+        const nr=r+dr, nc=c+dc;
+        if(nr<0||nc<0||nr>=ROWS||nc>=COLS) continue;
+        const b=grid[nr][nc].bi;
+        if(b>=0){
+          bestD=dist[i];
+          bestB=b;
+          bestEnd=i;
+        }
+      }
+    }
+  }
+  if(bestB<0) return null;
+  const path=[];
+  for(let i=bestEnd;i>=0;i=prev[i]){
+    path.push({r:(i/COLS)|0, c:i%COLS});
+  }
+  path.reverse();
+  return {path, b:bestB};
+}
+/* ---------- State ---------- */
+let S=null, state='start', keys={}, last=performance.now();
+function newGame(){
+  S = {
+    t:0,
+    leakPts:0,
+    fixed:0,
+    spawnIn:2,
+    leaks:[],
+    spots:[],
+    patches:[],
+    water:[0,0,0],
+    stage:[0,0,0],
+    msg:null,
+    lost:-1,
+    p:{x:400,y:300},
+    target:null,
+    flash:0,
+    nextFlash:15+Math.random()*10,
+    endInfo:null,
+    rain:Array.from({length:70},()=>({
+      x:Math.random()*W,
+      y:Math.random()*H,
+      s:500+Math.random()*300
+    }))
+  };
+  state='play';
+}
+function toast(t){
+  S.msg={t, left:2.5};
+}
+const stageOf = w => w>=40?3 : w>=25?2 : w>=10?1 : 0;
+function spawnLeak(){
+  for(let k=0;k<40;k++){
+    const side=(Math.random()*4)|0;
+    let x,y,r,c;
+    if(side===0){
+      x=L+30+Math.random()*(R-L-60);
+      y=T;
+      r=0;
+      c=Math.floor((x-L)/CELL);
+    }
+    else if(side===1){
+      x=L+30+Math.random()*(R-L-60);
+      y=B;
+      r=ROWS-1;
+      c=Math.floor((x-L)/CELL);
+    }
+    else if(side===2){
+      x=L;
+      y=T+30+Math.random()*(B-T-60);
+      c=0;
+      r=Math.floor((y-T)/CELL);
+    }
+    else {
+      x=R;
+      y=T+30+Math.random()*(B-T-60);
+      c=COLS-1;
+      r=Math.floor((y-T)/CELL);
+    }
+    c=Math.max(0,Math.min(COLS-1,c));
+    r=Math.max(0,Math.min(ROWS-1,r));
+    if(S.leaks.some(l=>!l.fixed && Math.hypot(l.x-x,l.y-y)<100)) continue;
+    if(S.spots.some(s=>s.until>S.t && Math.hypot(s.x-x,s.y-y)<40)) continue;
+    const res=findPath(r,c);
+    if(!res) continue;
+    const big=Math.random()<0.3;
+    S.leaks.push({
+      x,y,
+      big,
+      def:big?LEAK.big:LEAK.small,
+      prog:0,
+      path:res.path,
+      b:res.b,
+      idx:0,
+      fixed:false,
+      drain:0
+    });
+    return true;
+  }
+  return false;
+}
+function rectHit(x,y,hw,o){
+  return x+hw>o.x && x-hw<o.x+o.w &&
+         y+hw>o.y && y-hw<o.y+o.h;
+}
+function movePlayer(dt){
+  let dx=(keys.d?1:0)-(keys.a?1:0);
+  let dy=(keys.s?1:0)-(keys.w?1:0);
+  if(dx&&dy){
+    dx*=Math.SQRT1_2;
+    dy*=Math.SQRT1_2;
+  }
+  const p=S.p, hw=12, v=200*dt;
+  let nx=Math.max(L+hw,Math.min(R-hw,p.x+dx*v));
+  if(!SOLID.some(o=>rectHit(nx,p.y,hw,o))){
+    p.x=nx;
+  }
+  let ny=Math.max(T+hw,Math.min(B-hw,p.y+dy*v));
+  if(!SOLID.some(o=>rectHit(p.x,ny,hw,o))){
+    p.y=ny;
+  }
+}
+function update(dt){
+  S.t+=dt;
+  movePlayer(dt);
+  // Spawn leaks: every 8 seconds at the start, shrinking to every 3 seconds.
+  S.spawnIn-=dt;
+  if(S.spawnIn<=0){
+    if(S.leaks.filter(l=>!l.fixed).length<8){
+      S.spawnIn = spawnLeak()
+        ? 8-5*Math.min(1,S.t/DURATION)
+        : 0.5;
+    } else {
+      S.spawnIn=0;
+    }
+  }
+  // Fixing: nearest open leak within 40 px, hold Space.
+  const want=!!keys[' '];
+  let tgt=null, bd=40;
+  for(const l of S.leaks){
+    if(l.fixed) continue;
+    const d=Math.hypot(l.x-S.p.x,l.y-S.p.y);
+    if(d<bd){
+      bd=d;
+      tgt=l;
+    }
+  }
+  for(const l of S.leaks){
+    if(l!==tgt || !want) l.prog=0;
+  }
+  if(tgt && want){
+    tgt.prog+=dt;
+    if(tgt.prog>=tgt.def.fix){
+      tgt.fixed=true;
+      tgt.drain=1;
+      S.fixed++;
+      S.leakPts+=tgt.def.pts;
+      S.spots.push({x:tgt.x,y:tgt.y,until:S.t+5});
+      S.patches.push({x:tgt.x,y:tgt.y,t:3});
+      toast('Leak fixed! +'+tgt.def.pts);
+    }
+  }
+  S.target=tgt;
+  // Streams grow and damage buildings.
+  const dmg=[0,0,0];
+  for(const l of S.leaks){
+    if(l.fixed){
+      l.drain-=dt;
+      continue;
+    }
+    const last=l.path.length-1;
+    if(l.idx<last){
+      const cur=l.path[Math.floor(l.idx)];
+      l.idx=Math.min(
+        last,
+        l.idx+l.def.speed*dt/(CELL*grid[cur.r][cur.c].cost)
+      );
+    } else {
+      dmg[l.b]+=l.def.dmg;
+    }
+  }
+  S.leaks=S.leaks.filter(l=>!l.fixed||l.drain>0);
+  for(let i=0;i<3;i++){
+    S.water[i]+=dmg[i]*dt;
+    const st=stageOf(S.water[i]);
+    if(st>S.stage[i]){
+      S.stage[i]=st;
+      toast(
+        BUILD[i].n+
+        (st===3
+          ? ' is destroyed!'
+          : ' is now '+STAGE_NAMES[st].toLowerCase()+'!')
+      );
+    }
+  }
+  S.patches.forEach(p=>p.t-=dt);
+  S.patches=S.patches.filter(p=>p.t>0);
+  if(S.msg){
+    S.msg.left-=dt;
+    if(S.msg.left<=0) S.msg=null;
+  }
+  // Lightning (visual only).
+  S.nextFlash-=dt;
+  if(S.nextFlash<=0){
+    S.flash=0.3;
+    S.nextFlash=15+Math.random()*10;
+  }
+  if(S.flash>0) S.flash-=dt;
+  // End of game.
+  const dead=S.stage.indexOf(3);
+  if(dead>=0){
+    state='lose';
+    S.lost=dead;
+    S.endInfo={total:S.leakPts};
+  }
+  else if(S.t>=DURATION){
+    state='win';
+    const stagePts=S.stage.reduce(
+      (a,s)=>a+STAGE_POINTS[s],0
+    );
+    S.endInfo={
+      stagePts,
+      bonus:500,
+      total:S.leakPts+500+stagePts
+    };
+  }
+}
+/* ---------- Drawing ---------- */
+function drawHouse(o){
+  g.fillStyle='rgba(0,0,0,.28)';
+  g.fillRect(o.x+4,o.y+4,o.w,o.h);
+  g.fillStyle='#e0cfa6';
+  g.fillRect(o.x,o.y+o.h*.35,o.w,o.h*.65);
+  g.fillStyle='#b5523b';
+  g.beginPath();
+  g.moveTo(o.x-4,o.y+o.h*.38);
+  g.lineTo(o.x+o.w/2,o.y);
+  g.lineTo(o.x+o.w+4,o.y+o.h*.38);
+  g.closePath();
+  g.fill();
+  g.fillStyle='#6b4423';
+  g.fillRect(o.x+o.w/2-5,o.y+o.h-16,10,16);
+  g.strokeStyle='#2a1a10';
+  g.lineWidth=2;
+  g.strokeRect(o.x,o.y+o.h*.35,o.w,o.h*.65);
+}
+function drawFence(o){
+  g.fillStyle='#c79a55';
+  g.fillRect(o.x,o.y+2,o.w,6);
+  g.fillStyle='#8a6330';
+  for(let i=0;i<=o.w;i+=16){
+    g.fillRect(o.x+i-2,o.y-3,5,o.h+6);
+  }
+}
+function drawBuilding(b,i){
+  const st=S.stage[i];
+  g.fillStyle='rgba(0,0,0,.28)';
+  g.fillRect(b.x+4,b.y+4,b.w,b.h);
+  if(st===3){
+    g.fillStyle='#555a60';
+    g.fillRect(b.x,b.y+b.h*.45,b.w,b.h*.55);
+    g.fillStyle='#6a7076';
+    for(let k=0;k<5;k++){
+      g.fillRect(
+        b.x+k*18,
+        b.y+b.h*.3+(k%2)*8,
+        14,
+        16
+      );
+    }
+  }
+  else {
+    g.fillStyle=b.c;
+    g.fillRect(b.x,b.y,b.w,b.h);
+    g.fillStyle='rgba(0,0,0,.2)';
+    g.fillRect(b.x,b.y,b.w,10);
+    if(st>=1){
+      g.fillStyle='rgba(30,40,60,.25)';
+      g.fillRect(b.x,b.y,b.w,b.h);
+    }
+    if(st>=2){
+      g.fillStyle='rgba(50,120,220,.45)';
+      g.fillRect(b.x,b.y,b.w,b.h);
+      g.fillStyle='rgba(60,140,240,.7)';
+      g.fillRect(b.x,b.y+b.h*.7,b.w,b.h*.3);
+    }
+    if(st===1){
+      g.fillStyle='#5aa6ee';
+      for(let k=0;k<4;k++){
+        g.beginPath();
+        g.arc(b.x+14+k*20,b.y+b.h-10-(k%2)*6,3,0,7);
+        g.fill();
+      }
+    }
+  }
+  g.strokeStyle='#222';
+  g.lineWidth=3;
+  g.strokeRect(b.x,b.y,b.w,b.h);
+  if(S.leaks.some(l=>!l.fixed&&l.b===i)){
+    g.strokeStyle='#4aa8ff';
+    g.lineWidth=4;
+    g.strokeRect(b.x-4,b.y-4,b.w+8,b.h+8);
+  }
+  g.fillStyle='#fff';
+  g.font='bold 13px system-ui,sans-serif';
+  g.textAlign='center';
+  g.fillText(b.n,b.x+b.w/2,b.y-8);
+}
+function draw(){
+  g.clearRect(0,0,W,H);
+  // Ground and wall ring.
+  g.fillStyle='#3d7a4a';
+  g.fillRect(0,0,W,H);
+  g.fillStyle='#7b8088';
+  g.fillRect(0,0,W,T);
+  g.fillRect(0,B,W,H-B);
+  g.fillRect(0,0,L,H);
+  g.fillRect(R,0,W-R,H);
+  g.strokeStyle='#5f646b';
+  g.lineWidth=2;
+  for(let x=0;x<W;x+=40){
+    g.beginPath();
+    g.moveTo(x,B);
+    g.lineTo(x,H);
+    g.stroke();
+  }
+  for(let y=0;y<H;y+=40){
+    g.beginPath();
+    g.moveTo(0,y);
+    g.lineTo(L,y);
+    g.moveTo(R,y);
+    g.lineTo(W,y);
+    g.stroke();
+  }
+  if(!S) return;
+  // Sandbag patches.
+  S.patches.forEach(p=>{
+    g.globalAlpha=Math.min(1,p.t);
+    g.fillStyle='#c9a76a';
+    g.fillRect(p.x-14,p.y-8,28,16);
+    g.strokeStyle='#8a6a2f';
+    g.lineWidth=2;
+    g.strokeRect(p.x-14,p.y-8,28,16);
+    g.globalAlpha=1;
+  });
+  // Water streams.
+  S.leaks.forEach(l=>{
+    g.globalAlpha=l.fixed?Math.max(0,l.drain):1;
+    for(let i=0;i<=Math.floor(l.idx);i++){
+      const c=l.path[i];
+      g.fillStyle=i===Math.floor(l.idx)
+        ? 'rgba(20,70,170,.8)'
+        : 'rgba(50,130,230,.55)';
+      g.fillRect(
+        L+c.c*CELL+2,
+        T+c.r*CELL+2,
+        CELL-4,
+        CELL-4
+      );
+    }
+    g.globalAlpha=1;
+  });
+  HOUSES.forEach(drawHouse);
+  FENCES.forEach(drawFence);
+  BUILD.forEach(drawBuilding);
+  // Leaks.
+  S.leaks.forEach(l=>{
+    if(l.fixed) return;
+    const pulse=l.big?Math.sin(S.t*10)*2:0;
+    g.fillStyle=l.big?'#1560c0':'#2f87e0';
+    g.beginPath();
+    g.arc(l.x,l.y,l.def.r+pulse,0,7);
+    g.fill();
+    g.strokeStyle='#fff';
+    g.lineWidth=2;
+    g.stroke();
+    if(l.prog>0){
+      g.strokeStyle='#7be07b';
+      g.lineWidth=4;
+      g.beginPath();
+      g.arc(
+        l.x,
+        l.y,
+        l.def.r+9,
+        -Math.PI/2,
+        -Math.PI/2+Math.PI*2*l.prog/l.def.fix
+      );
+      g.stroke();
+    }
+  });
+  // Player.
+  const p=S.p;
+  g.fillStyle='#e8571f';
+  g.fillRect(p.x-12,p.y-12,24,24);
+  g.fillStyle='#ffd23f';
+  g.fillRect(p.x-8,p.y-12,16,9);
+  g.strokeStyle='#000';
+  g.lineWidth=1.5;
+  g.strokeRect(p.x-12,p.y-12,24,24);
+  if(S.target&&keys[' ']){
+    g.strokeStyle='#7be07b';
+    g.lineWidth=2;
+    g.setLineDash([4,4]);
+    g.beginPath();
+    g.moveTo(p.x,p.y);
+    g.lineTo(S.target.x,S.target.y);
+    g.stroke();
+    g.setLineDash([]);
+  }
+  // Weather.
+  g.fillStyle='rgba(10,25,60,.2)';
+  g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(200,220,255,.25)';
+  g.lineWidth=1;
+  S.rain.forEach(r=>{
+    g.beginPath();
+    g.moveTo(r.x,r.y);
+    g.lineTo(r.x-4,r.y+12);
+    g.stroke();
+  });
+  if(S.flash>0){
+    g.fillStyle='rgba(255,255,255,'+Math.min(.5,S.flash*2)+')';
+    g.fillRect(0,0,W,H);
+  }
+  // Top bar.
+  g.fillStyle='rgba(8,16,28,.9)';
+  g.fillRect(0,0,W,T);
+  const left=Math.max(0,DURATION-S.t);
+  const m=Math.floor(Math.ceil(left)/60);
+  const s=Math.ceil(left)%60;
+  g.fillStyle='#fff';
+  g.textAlign='left';
+  g.font='bold 22px system-ui,sans-serif';
+  g.fillText(m+':'+String(s).padStart(2,'0'),12,28);
+  g.font='bold 13px system-ui,sans-serif';
+  g.fillText('Score '+S.leakPts,90,25);
+  g.fillText('Open leaks '+S.leaks.filter(l=>!l.fixed).length,170,25);
+  BUILD.forEach((b,i)=>{
+    const x=285+i*170;
+    g.fillStyle=STAGE_COLORS[S.stage[i]];
+    g.fillRect(x,6,164,28);
+    g.fillStyle=S.stage[i]===1?'#222':'#fff';
+    g.textAlign='center';
+    g.font='bold 12px system-ui,sans-serif';
+    g.fillText(
+      b.n+': '+STAGE_NAMES[S.stage[i]],
+      x+82,
+      25
+    );
+  });
+  if(S.msg){
+    g.globalAlpha=Math.min(1,S.msg.left);
+    g.fillStyle='rgba(0,0,0,.75)';
+    g.fillRect(W/2-170,70,340,34);
+    g.fillStyle='#fff';
+    g.textAlign='center';
+    g.font='bold 16px system-ui,sans-serif';
+    g.fillText(S.msg.t,W/2,92);
+    g.globalAlpha=1;
+  }
+}
+function panel(lines){
+  g.fillStyle='rgba(8,14,26,.9)';
+  g.fillRect(0,0,W,H);
+  g.textAlign='center';
+  g.fillStyle='#fff';
+  lines.forEach(([txt,size,y,col])=>{
+    g.font='bold '+size+'px system-ui,sans-serif';
+    g.fillStyle=col||'#fff';
+    g.fillText(txt,W/2,y);
+  });
+}
+function drawScreens(){
+  if(state==='start'){
+    panel([
+      ['Flood Fixer',54,140,'#4aa8ff'],
+      ['A storm is flooding the village. Keep the Clinic, School and Generator safe.',17,200],
+      ['Move: W A S D     Fix a leak: hold Space next to it',17,250],
+      ['Pause: P     Restart after the game: R',17,280],
+      ['Water follows a path to the nearest building. Houses block it. Fences slow it.',16,330,'#c8d4e6'],
+      ['Building damage is permanent. Survive 2 minutes to win.',16,358,'#c8d4e6'],
+      ['Click the game, then press any key to start',22,440,'#ffd23f']
+    ]);
+  }
+  else if(state==='pause'){
+    panel([
+      ['Paused',48,290],
+      ['Click here or press P to continue',20,335,'#c8d4e6']
+    ]);
+  }
+  else if(state==='win'){
+    panel([
+      ['You saved the village!',44,150,'#7be07b'],
+      ['Leak points: '+S.leakPts+'  ('+S.fixed+' leaks fixed)',20,230],
+      ['Win bonus: +'+S.endInfo.bonus,20,265],
+      ['Building stage points: +'+S.endInfo.stagePts,20,300],
+      ['Total score: '+S.endInfo.total,32,365,'#ffd23f'],
+      ['Press R to play again',20,450,'#c8d4e6']
+    ]);
+  }
+  else if(state==='lose'){
+    panel([
+      ['The '+BUILD[S.lost].n+' was destroyed',42,170,'#e5484d'],
+      ['You lasted '+Math.floor(S.t)+' seconds and fixed '+S.fixed+' leaks.',20,245],
+      ['Score (leak points only): '+S.endInfo.total,28,310,'#ffd23f'],
+      ['Press R to try again',20,420,'#c8d4e6']
+    ]);
+  }
+}
+/* ---------- Input and loop ---------- */
+cv.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){
+    e.preventDefault();
+  }
+  if(state==='start'){
+    newGame();
+    return;
+  }
+  if(k==='p'&&(state==='play'||state==='pause')){
+    state=state==='play'?'pause':'play';
+    return;
+  }
+  if(k==='r'&&(state==='win'||state==='lose')){
+    newGame();
+    return;
+  }
+  keys[k]=true;
+});
+cv.addEventListener('keyup',e=>{
+  keys[e.key.toLowerCase()]=false;
+});
+cv.addEventListener('click',()=>{
+  cv.focus();
+  if(state==='start') newGame();
+  else if(state==='pause') state='play';
+});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&state==='play') state='pause';
+});
+cv.addEventListener('blur',()=>{
+  keys={};
+  if(state==='play') state='pause';
+});
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000);
+  last=now;
+  if(S){
+    S.rain.forEach(r=>{
+      r.y+=r.s*dt;
+      r.x-=r.s*dt*.3;
+      if(r.y>H){
+        r.y=-10;
+        r.x=Math.random()*W+100;
+      }
+    });
+  }
+  if(state==='play') update(dt);
+  draw();
+  drawScreens();
+  requestAnimationFrame(loop);
+}
+newGame();
+state='start';
+requestAnimationFrame(loop);
+</script>
 </body>
 </html>
