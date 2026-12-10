@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Detectives Analysis Tool</title>
+<style>
+:root{--bg:#f6f7f4;--fg:#1c2421;--mut:#5d6a64;--card:#fff;--line:#d5dbd6;--acc:#0b6e6e;--warn:#a4440f;--ok:#2a6b2a}
+@media(prefers-color-scheme:dark){:root{--bg:#121816;--fg:#e4ebe7;--mut:#9aaaa2;--card:#1a2320;--line:#2f3b36;--acc:#4fc1b8;--warn:#f0a070;--ok:#8fd28f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+header{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+h1{font-size:18px;margin:0}h2{font-size:16px;margin:18px 0 8px}
+nav{display:flex;gap:4px;padding:0 20px;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;color:var(--mut);cursor:pointer;font:inherit}
+nav button.on{color:var(--fg);border-color:var(--acc);font-weight:600}
+main{padding:16px 20px;max-width:1300px}section{display:none}section.on{display:block}
+button,select,input{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 9px}
+button{cursor:pointer}button.pri{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0}
+.scroll{overflow:auto;max-height:480px;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;background:var(--card)}
+th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top;font-size:13px}
+th{position:sticky;top:0;background:var(--card);cursor:pointer;white-space:nowrap}
+td.long{min-width:240px;max-width:420px}tr.click{cursor:pointer}tr.click:hover{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.mut{color:var(--mut)}.warn{color:var(--warn)}.ok{color:var(--ok)}
+dialog{width:min(720px,94vw);background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px}
+dialog label{display:block;font-size:12px;color:var(--mut);margin-top:8px}dialog input,dialog textarea{width:100%}
+dialog textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 9px;min-height:60px}
+svg text{fill:var(--fg);font-size:11px}.bar{fill:var(--acc)}.fence{stroke:var(--warn);stroke-dasharray:4 3}
+</style></head><body>
+<header><h1>Data Detectives Analysis Tool</h1>
+<a href="../" style="color:var(--acc)">← Back to portfolio</a>
+<input type="file" id="file" accept=".csv,text/csv" aria-label="Upload CSV"><span id="status" class="mut">No file loaded.</span></header>
+<nav id="tabs"></nav>
+<main>
+<section id="t-data"></section><section id="t-check"></section><section id="t-stats"></section><section id="t-export"></section>
+</main>
+<dialog id="dlg"></dialog>
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const S={headers:[],orig:[],work:[],types:[],log:[],pending:[],sort:-1,dir:1,shown:200,q:'',fcol:'',ftext:'',idCol:0,fileName:''};
+
+/* ---------- CSV ---------- */
+function parseCSV(t){t=t.replace(/^\uFEFF/,'');const out=[];let r=[],c='',q=false;
+ for(let i=0;i<t.length;i++){const ch=t[i];
+  if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}
+  else if(ch=='"')q=true;else if(ch==','){r.push(c);c=''}
+  else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(c);out.push(r);r=[];c=''}
+  else c+=ch}
+ if(c!==''||r.length){r.push(c);out.push(r)}return out.filter(x=>x.some(v=>v!==''))}
+const toCSV=(h,rows)=>[h,...rows].map(r=>r.map(v=>{v=String(v??'');return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;a.click()}
+
+/* ---------- helpers ---------- */
+const isNum=v=>/^[-+]?(\d+\.?\d*|\.\d+)$/.test(String(v).trim());
+const isDate=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v).trim());if(!m)return false;const d=new Date(Date.UTC(+m[1],m[2]-1,+m[3]));return d.getUTCMonth()==m[2]-1&&d.getUTCDate()==+m[3]};
+const blank=v=>String(v??'').trim()==='';
+const fmt=n=>n==null||isNaN(n)?'–':Number.isInteger(n)?String(n):String(+n.toFixed(4));
+function inferType(ci){const v=S.work.map(r=>r.cells[ci]).filter(x=>!blank(x));if(!v.length)return'empty';
+ if(v.filter(isNum).length/v.length>=.8)return'number';if(v.filter(isDate).length/v.length>=.8)return'date';return'text'}
+function col(ci,rows=S.work){return rows.map(r=>r.cells[ci])}
+function nums(ci){return col(ci).filter(v=>!blank(v)&&isNum(v)).map(Number)}
+const rowKey=r=>r.cells.join('\u0001');
+
+/* ---------- load ---------- */
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const rows=parseCSV(await f.text());
+ S.fileName=f.name;S.headers=rows[0];
+ S.orig=rows.slice(1).map((c,i)=>({rid:i,cells:S.headers.map((_,k)=>c[k]??'')}));
+ S.work=S.orig.map(r=>({rid:r.rid,cells:[...r.cells]}));S.log=[];S.pending=[];S.idCol=0;S.sort=-1;
+ S.types=S.headers.map((_,i)=>inferType(i));S.fcol='';S.ftext='';S.q='';
+ $('#status').textContent=`${f.name}: ${S.orig.length} rows, ${S.headers.length} columns`;renderAll()};
+
+/* ---------- tabs ---------- */
+const TABS=[['data','T1 + T2: Load, search, sort, filter'],['check','T3: Check & clean'],['stats','T4 + T5: Statistics & charts'],['export','T6: Export']];
+$('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join('');
+$('#tabs').onclick=e=>{const k=e.target.dataset.k;if(k)show(k)};
+function show(k){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='t-'+k));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k==k))}
+function renderAll(){renderData();renderCheck();renderStats();renderExport()}
+const need=()=>S.headers.length?'':'<p class="mut">Upload a CSV file to begin.</p>';
+
+/* ---------- T1 + T2 ---------- */
+function visibleRows(){let rows=S.work.slice();const q=S.q.toLowerCase();
+ if(q){if(q[0]=='!'&&q.length>1){const x=q.slice(1);rows=rows.filter(r=>!r.cells.some(c=>String(c).toLowerCase().includes(x)))}
+  else rows=rows.filter(r=>r.cells.some(c=>String(c).toLowerCase().includes(q)))}
+ if(S.fcol!==''&&S.ftext){const f=S.ftext.toLowerCase();
+  if(f=='(blank)')rows=rows.filter(r=>blank(r.cells[S.fcol]));
+  else if(f[0]=='!'&&f.length>1)rows=rows.filter(r=>!String(r.cells[S.fcol]).toLowerCase().includes(f.slice(1)));
+  else rows=rows.filter(r=>String(r.cells[S.fcol]).toLowerCase().includes(f))}
+ if(S.sort>=0){const i=S.sort,num=S.types[i]=='number';rows.sort((a,b)=>{let x=a.cells[i],y=b.cells[i];
+  if(num){x=isNum(x)?+x:-Infinity;y=isNum(y)?+y:-Infinity;return(x-y)*S.dir}return String(x).localeCompare(String(y))*S.dir})}
+ return rows}
+function renderData(){const el=$('#t-data');if(!S.headers.length){el.innerHTML=need();return}
+ const sch=S.headers.map((h,i)=>{const v=col(i);const ne=v.filter(x=>!blank(x));
+  return`<tr><td>${esc(h)}</td><td><select data-ti="${i}">${['number','date','text','empty'].map(t=>`<option ${t==S.types[i]?'selected':''}>${t}</option>`).join('')}</select></td><td>${ne.length}</td><td>${v.length-ne.length}</td><td>${new Set(ne).size}</td></tr>`}).join('');
+ el.innerHTML=`<h2>Overview</h2><div class="box"><b>${S.work.length}</b> rows now (original: ${S.orig.length}) · <b>${S.headers.length}</b> columns. Types are suggestions; change one if it looks wrong.</div>
+ <div class="scroll" style="max-height:260px"><table><tr><th>Column</th><th>Suggested type</th><th>Filled</th><th>Missing</th><th>Unique</th></tr>${sch}</table></div>
+ <h2>Records</h2><div class="row"><input id="q" placeholder="Search all columns" value="${esc(S.q)}">
+ <select id="fc"><option value="">Filter column…</option>${S.headers.map((h,i)=>`<option value="${i}" ${S.fcol===String(i)?'selected':''}>${esc(h)}</option>`).join('')}</select>
+ <input id="ft" placeholder="contains…" value="${esc(S.ftext)}"><button id="clr">Clear</button></div><div id="grid"></div>`;
+ $('#q').oninput=e=>{S.q=e.target.value;S.shown=200;grid()};$('#ft').oninput=e=>{S.ftext=e.target.value;S.shown=200;grid()};
+ $('#fc').onchange=e=>{S.fcol=e.target.value;grid()};$('#clr').onclick=()=>{S.q=S.ftext=S.fcol='';renderData()};
+ el.querySelectorAll('[data-ti]').forEach(s=>s.onchange=e=>{S.types[+e.target.dataset.ti]=e.target.value;renderCheck();renderStats()});grid()}
+function grid(){const rows=visibleRows(),sh=rows.slice(0,S.shown);
+ $('#grid').innerHTML=`<p class="mut">${rows.length} matching rows. Click a header to sort, click a row for full details and edits.</p><div class="scroll"><table><tr>${S.headers.map((h,i)=>`<th data-s="${i}">${esc(h)}${S.sort==i?(S.dir>0?' ▲':' ▼'):''}</th>`).join('')}</tr>
+ ${sh.map(r=>`<tr class="click" data-r="${r.rid}">${r.cells.map(c=>`<td class="${String(c).length>60?'long':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>
+ ${rows.length>S.shown?'<div class="row"><button id="more">Show 200 more</button></div>':''}`;
+ $('#grid').querySelectorAll('[data-s]').forEach(t=>t.onclick=()=>{const i=+t.dataset.s;S.dir=S.sort==i?-S.dir:1;S.sort=i;grid()});
+ $('#grid').querySelectorAll('[data-r]').forEach(t=>t.onclick=()=>openRow(+t.dataset.r));
+ if($('#more'))$('#more').onclick=()=>{S.shown+=200;grid()}}
+function openRow(rid){const r=S.work.find(x=>x.rid==rid);if(!r)return;const d=$('#dlg');
+ d.innerHTML=`<h2>Record (original file line ${rid+2})</h2>${S.headers.map((h,i)=>`<label>${esc(h)}</label><textarea data-c="${i}" rows="${String(r.cells[i]).length>80?3:1}">${esc(r.cells[i])}</textarea>`).join('')}
+ <label>Reason for any edit (required)</label><input id="why"><div class="row"><button class="pri" id="st">Stage edits</button><button id="cl">Close</button></div>`;
+ d.showModal();$('#cl').onclick=()=>d.close();
+ $('#st').onclick=()=>{const why=$('#why').value.trim();let n=0;d.querySelectorAll('[data-c]').forEach(t=>{const i=+t.dataset.c;if(t.value!==r.cells[i]){if(!why){alert('Add a reason first.');return}stage(rid,i,t.value,'manual edit',why);n++}});
+  if(n){d.close();renderCheck();show('check')}}}
+
+/* ---------- T3 ---------- */
+function stage(rid,ci,to,method,reason){const r=S.work.find(x=>x.rid==rid);if(!r)return;
+ if(ci>=0&&r.cells[ci]===to)return;if(S.pending.some(p=>p.rid==rid&&p.ci==ci))return;
+ S.pending.push({rid,ci,from:ci>=0?r.cells[ci]:'(entire row removed)',to:ci>=0?to:'',method,reason,rowText:ci<0?r.cells.join(' | '):''})}
+function findIssues(){const missing=S.headers.map((_,i)=>col(i).filter(blank).length);const invalid=[];
+ S.headers.forEach((h,i)=>{const t=S.types[i];if(t!='number'&&t!='date')return;
+  S.work.forEach(r=>{const v=r.cells[i];if(blank(v))return;if(t=='number'?!isNum(v):!isDate(v))invalid.push({rid:r.rid,ci:i,v,t})})});
+ const seen=new Map(),dupRows=[];S.work.forEach(r=>{const k=rowKey(r);if(seen.has(k))dupRows.push({rid:r.rid,of:seen.get(k)});else seen.set(k,r.rid)});
+ const byId=new Map();S.work.forEach(r=>{const id=r.cells[S.idCol];if(blank(id))return;if(!byId.has(id))byId.set(id,[]);byId.get(id).push(r)});
+ const conflicts=[...byId.entries()].filter(([,a])=>a.length>1&&new Set(a.map(rowKey)).size>1);
+ const sameId=[...byId.entries()].filter(([,a])=>a.length>1&&new Set(a.map(rowKey)).size==1);
+ return{missing,invalid,dupRows,conflicts,sameId}}
+function renderCheck(){const el=$('#t-check');if(!S.headers.length){el.innerHTML=need();return}
+ const I=findIssues(),opts=S.headers.map((h,i)=>`<option value="${i}">${esc(h)}</option>`).join('');
+ el.innerHTML=`<h2>Detected issues</h2><div class="row">ID column: <select id="idc">${S.headers.map((h,i)=>`<option value="${i}" ${i==S.idCol?'selected':''}>${esc(h)}</option>`).join('')}</select></div>
+ <div class="box"><b>Exact duplicate rows:</b> ${I.dupRows.length}<br><b>IDs repeated with identical content:</b> ${I.sameId.length}<br><b>Conflicting IDs (same ID, different content):</b> ${I.conflicts.length}<br><b>Invalid values (don't match column type):</b> ${I.invalid.length}<br>
+ <b>Missing values by column:</b> ${I.missing.map((m,i)=>m?`${esc(S.headers[i])} (${m})`:'').filter(Boolean).join(', ')||'none'}</div>
+ ${I.conflicts.length?`<details><summary>Conflicting ID groups</summary>${I.conflicts.slice(0,50).map(([id,a])=>`<p><b>${esc(id)}</b>: lines ${a.map(r=>r.rid+2).join(', ')}</p>`).join('')}</details>`:''}
+ ${I.invalid.length?`<details><summary>Invalid values</summary><div class="scroll"><table><tr><th>Line</th><th>Column</th><th>Value</th><th>Expected</th></tr>${I.invalid.slice(0,300).map(x=>`<tr class="click" data-r="${x.rid}"><td>${x.rid+2}</td><td>${esc(S.headers[x.ci])}</td><td>${esc(x.v)}</td><td>${x.t}</td></tr>`).join('')}</table></div></details>`:''}
+ <h2>Rule checker (you set the rule, it lists the rows that break it)</h2>
+ <div class="box">
+ <div class="row">Dates: column <select id="rd-c">${opts}</select> from <input id="rd-a" size="10" placeholder="YYYY-MM-DD"> to <input id="rd-b" size="10" placeholder="YYYY-MM-DD"><button id="rc-d">Find dates outside range</button></div>
+ <div class="row">Allowed values: column <select id="ra-c">${opts}</select> list <input id="ra-v" size="30" placeholder="value1, value2, ..."><button id="rc-a">Find values not in list</button></div>
+ <div class="row">Numbers: column <select id="rn-c">${opts}</select> min <input id="rn-a" size="8"> max <input id="rn-b" size="8"><button id="rc-n">Find numbers outside range</button></div>
+ <div id="rc-out"></div></div>
+ <h2>Correction rules (they stage changes; nothing changes until you apply)</h2>
+ <div class="row"><label>Reason: <input id="rs" size="50" placeholder="Why are you making this change?"></label></div>
+ <div class="row"><button id="r-trim">Trim spaces in all cells</button><button id="r-dup">Remove exact duplicate rows (keep first)</button></div>
+ <div class="row">Fill missing in <select id="fm-c">${opts}</select> with <input id="fm-v"><button id="r-fill">Stage fill</button></div>
+ <div class="row">In <select id="fr-c">${opts}</select> replace <input id="fr-a" placeholder="find (exact cell value)"> with <input id="fr-b"><button id="r-rep">Stage replace</button></div>
+ <h2>Preview of staged changes (${S.pending.length})</h2>
+ ${S.pending.length?`<div class="scroll" style="max-height:300px"><table><tr><th>Line</th><th>Column</th><th>From</th><th>To</th><th>Method</th></tr>${S.pending.slice(0,500).map(p=>`<tr><td>${p.rid+2}</td><td>${p.ci>=0?esc(S.headers[p.ci]):'(row)'}</td><td>${esc(p.ci>=0?p.from:p.rowText)}</td><td>${esc(p.to)}</td><td>${esc(p.method)}</td></tr>`).join('')}</table></div>
+ <div class="row"><button class="pri" id="apply">Apply and recalculate</button><button id="disc">Discard staged</button></div>`:'<p class="mut">Nothing staged.</p>'}
+ <p class="mut">Applied changes so far: ${S.log.length}. See the Export tab.</p>`;
+ const why=d=>($('#rs').value.trim()||d);
+ $('#idc').onchange=e=>{S.idCol=+e.target.value;renderCheck()};
+ const hits=(title,list,c)=>{const o=$('#rc-out');o.innerHTML=`<p><b>${esc(title)}:</b> ${list.length} rows</p>`+(list.length?`<div class="scroll" style="max-height:260px"><table><tr><th>Line</th><th>ID</th><th>Value</th></tr>${list.slice(0,300).map(r=>`<tr class="click" data-r="${r.rid}"><td>${r.rid+2}</td><td>${esc(r.cells[S.idCol])}</td><td>${esc(r.cells[c])}</td></tr>`).join('')}</table></div>`:'');o.querySelectorAll('[data-r]').forEach(t=>t.onclick=()=>openRow(+t.dataset.r))};
+ $('#rc-d').onclick=()=>{const c=+$('#rd-c').value,a=$('#rd-a').value.trim(),b=$('#rd-b').value.trim();hits(`Dates outside ${a||'…'} to ${b||'…'}`,S.work.filter(r=>{const v=r.cells[c].trim();return !blank(v)&&((a&&v<a)||(b&&v>b))}),c)};
+ $('#rc-a').onclick=()=>{const c=+$('#ra-c').value,ok=new Set($('#ra-v').value.split(',').map(s=>s.trim()).filter(Boolean));hits('Values not in the allowed list',S.work.filter(r=>!blank(r.cells[c])&&!ok.has(r.cells[c].trim())),c)};
+ $('#rc-n').onclick=()=>{const c=+$('#rn-c').value,a=$('#rn-a').value.trim(),b=$('#rn-b').value.trim();hits('Numbers outside range',S.work.filter(r=>{const v=r.cells[c];if(blank(v)||!isNum(v))return false;return(a!==''&&+v<+a)||(b!==''&&+v>+b)}),c)};
+ el.querySelectorAll('[data-r]').forEach(t=>t.onclick=()=>openRow(+t.dataset.r));
+ $('#r-trim').onclick=()=>{S.work.forEach(r=>r.cells.forEach((c,i)=>{if(c!==c.trim())stage(r.rid,i,c.trim(),'trim whitespace',why('Remove leading/trailing spaces'))}));renderCheck()};
+ $('#r-dup').onclick=()=>{I.dupRows.forEach(d=>stage(d.rid,-1,'','remove exact duplicate',why('Exact copy of line '+(d.of+2))));renderCheck()};
+ $('#r-fill').onclick=()=>{const c=+$('#fm-c').value,v=$('#fm-v').value;if(blank(v)){alert('Enter a fill value.');return}
+  S.work.forEach(r=>{if(blank(r.cells[c]))stage(r.rid,c,v,'fill missing (assumption)',why('Filled with chosen value; not verified source data'))});renderCheck()};
+ $('#r-rep').onclick=()=>{const c=+$('#fr-c').value,a=$('#fr-a').value,b=$('#fr-b').value;if(a==='')return;
+  S.work.forEach(r=>{if(r.cells[c]===a)stage(r.rid,c,b,'find and replace',why('Replace "'+a+'" with "'+b+'"'))});renderCheck()};
+ if($('#apply'))$('#apply').onclick=applyPending;if($('#disc'))$('#disc').onclick=()=>{S.pending=[];renderCheck()}}
+function applyPending(){const P=S.pending;S.pending=[];
+ P.forEach(p=>{const r=S.work.find(x=>x.rid==p.rid);if(!r)return;
+  S.log.push({line:p.rid+2,id:r.cells[S.idCol],column:p.ci>=0?S.headers[p.ci]:'(entire row)',from:p.ci>=0?p.from:p.rowText,to:p.ci>=0?p.to:'(removed)',method:p.method,reason:p.reason});
+  if(p.ci>=0)r.cells[p.ci]=p.to;else S.work=S.work.filter(x=>x.rid!=p.rid)});
+ S.types=S.types.map((t,i)=>t);renderAll()}
+
+/* ---------- T4 + T5 ---------- */
+const sum=a=>a.reduce((x,y)=>x+y,0);
+function quant(s,p){const k=(s.length-1)*p,lo=Math.floor(k),hi=Math.ceil(k);return s[lo]+(s[hi]-s[lo])*(k-lo)}
+function median(s){return quant(s,.5)}
+function modes(a){const m=new Map();a.forEach(v=>m.set(v,(m.get(v)||0)+1));const mx=Math.max(...m.values());return mx==1?[]:[...m].filter(x=>x[1]==mx).map(x=>x[0])}
+function stats(a){const s=[...a].sort((x,y)=>x-y),n=s.length;if(!n)return null;const mean=sum(s)/n;
+ return{count:n,total:sum(s),mean,median:median(s),mode:modes(s),min:s[0],max:s[n-1],range:s[n-1]-s[0],sd:Math.sqrt(sum(s.map(v=>(v-mean)**2))/n)}}
+const statRows=st=>st?[['Count',st.count],['Total',fmt(st.total)],['Mean',fmt(st.mean)],['Median',fmt(st.median)],['Mode',st.mode.length?st.mode.map(fmt).join(', '):'no repeated value'],['Minimum',fmt(st.min)],['Maximum',fmt(st.max)],['Range',fmt(st.range)],['Population SD',fmt(st.sd)]]:[];
+let statCol=null,catCol=null;
+function renderStats(){const el=$('#t-stats');if(!S.headers.length){el.innerHTML=need();return}
+ const nc=S.headers.map((h,i)=>i).filter(i=>S.types[i]=='number'),tc=S.headers.map((h,i)=>i).filter(i=>S.types[i]=='text');
+ if(statCol==null||!nc.includes(statCol))statCol=nc[0]??null;if(catCol==null||!tc.includes(catCol))catCol=tc[0]??null;
+ let html=`<h2>Numeric column</h2><div class="row"><select id="sc">${nc.map(i=>`<option value="${i}" ${i==statCol?'selected':''}>${esc(S.headers[i])}</option>`).join('')}</select> <span class="mut">Uses only values that parse as numbers.</span></div>`;
+ if(statCol!=null){const a=nums(statCol),s=[...a].sort((x,y)=>x-y);
+  if(a.length){const q1=quant(s,.25),q3=quant(s,.75),iqr=q3-q1,lo=q1-1.5*iqr,hi=q3+1.5*iqr;
+   const out=a.filter(v=>v<lo||v>hi),inn=a.filter(v=>v>=lo&&v<=hi),A=stats(a),B=stats(inn);
+   html+=`<div class="box"><b>Quartiles (inclusive method):</b> Q1 ${fmt(q1)} · Q3 ${fmt(q3)} · IQR ${fmt(iqr)} · fences ${fmt(lo)} to ${fmt(hi)} · <b>${out.length}</b> outside the fences</div>
+   <h2>With and without outliers (same fences)</h2><div class="scroll" style="max-height:none"><table><tr><th>Statistic</th><th>All values</th><th>Without outliers</th></tr>
+   ${statRows(A).map((r,i)=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${statRows(B)[i]?.[1]??'–'}</td></tr>`).join('')}</table></div>
+   <h2>Histogram</h2>${hist(a,lo,hi)}
+   <h2>Rows outside the fences</h2><div class="scroll" style="max-height:260px"><table><tr><th>Line</th><th>ID</th><th>Value</th></tr>${S.work.filter(r=>isNum(r.cells[statCol])&&(+r.cells[statCol]<lo||+r.cells[statCol]>hi)).slice(0,300).map(r=>`<tr class="click" data-r="${r.rid}"><td>${r.rid+2}</td><td>${esc(r.cells[S.idCol])}</td><td>${esc(r.cells[statCol])}</td></tr>`).join('')||'<tr><td colspan="3">None</td></tr>'}</table></div>`}
+  else html+='<p class="mut">No numeric values.</p>'}
+ html+=`<h2>Category counts</h2><div class="row"><select id="cc">${tc.map(i=>`<option value="${i}" ${i==catCol?'selected':''}>${esc(S.headers[i])}</option>`).join('')}</select></div>${catCol!=null?bars(catCol):''}`;
+ el.innerHTML=html;if($('#sc'))$('#sc').onchange=e=>{statCol=+e.target.value;renderStats()};if($('#cc'))$('#cc').onchange=e=>{catCol=+e.target.value;renderStats()};
+ el.querySelectorAll('[data-r]').forEach(t=>t.onclick=()=>openRow(+t.dataset.r))}
+function hist(a,lo,hi){const mn=Math.min(...a),mx=Math.max(...a),W=700,H=240,L=40,B=30,k=Math.max(5,Math.ceil(Math.log2(a.length))+1);
+ if(mn==mx)return'<p class="mut">All values are identical.</p>';const w=(mx-mn)/k,c=Array(k).fill(0);a.forEach(v=>c[Math.min(k-1,Math.floor((v-mn)/w))]++);const m=Math.max(...c),x=v=>L+(v-mn)/(mx-mn)*(W-L-10),y=n=>H-B-n/m*(H-B-10);
+ return`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Histogram">${c.map((n,i)=>`<rect class="bar" x="${x(mn+i*w)+1}" y="${y(n)}" width="${x(mn+w)-x(mn)-2}" height="${H-B-y(n)}"><title>${fmt(mn+i*w)} to ${fmt(mn+(i+1)*w)}: ${n}</title></rect>`).join('')}
+ ${[lo,hi].filter(v=>v>mn&&v<mx).map(v=>`<line class="fence" x1="${x(v)}" x2="${x(v)}" y1="5" y2="${H-B}" stroke-width="2"/>`).join('')}
+ <line x1="${L}" x2="${W-10}" y1="${H-B}" y2="${H-B}" stroke="currentColor"/><text x="${L}" y="${H-10}">${fmt(mn)}</text><text x="${W-10}" y="${H-10}" text-anchor="end">${fmt(mx)}</text><text x="4" y="14">${m}</text></svg><p class="mut">Dashed lines mark the 1.5×IQR fences when they fall inside the range.</p>`}
+function bars(ci){const m=new Map();col(ci).forEach(v=>{v=blank(v)?'(missing)':v;m.set(v,(m.get(v)||0)+1)});const e=[...m].sort((a,b)=>b[1]-a[1]).slice(0,15),mx=e[0]?.[1]||1;
+ return`<svg viewBox="0 0 700 ${e.length*24+10}" width="100%" role="img" aria-label="Category counts">${e.map(([k,n],i)=>`<text x="0" y="${i*24+16}">${esc(k.slice(0,26))}</text><rect class="bar" x="190" y="${i*24+4}" width="${n/mx*440}" height="16"/><text x="${195+n/mx*440}" y="${i*24+16}">${n}</text>`).join('')}</svg>${m.size>15?`<p class="mut">Showing the 15 most common of ${m.size} values.</p>`:''}`}
+
+/* ---------- T6 ---------- */
+function renderExport(){const el=$('#t-export');if(!S.headers.length){el.innerHTML=need();return}
+ const dups=findIssues().dupRows.length;
+ el.innerHTML=`<h2>Export</h2><div class="box">Cleaned rows: <b>${S.work.length}</b> · Original rows: ${S.orig.length} · Logged changes: <b>${S.log.length}</b> · Staged, not applied: ${S.pending.length}
+ ${dups?`<br><span class="warn">${dups} exact duplicate rows remain. A cleaned CSV should have unique records.</span>`:'<br><span class="ok">No exact duplicate rows remain.</span>'}</div>
+ <div class="row"><button class="pri" id="ex1">Download cleaned CSV</button><button id="ex2">Download change log</button><button id="ex3">Download original CSV (unchanged)</button></div>
+ <p class="mut">The original data is never edited. The cleaned data is a separate working copy. Re-open the exports in a spreadsheet and compare row counts to check them.</p>`;
+ $('#ex1').onclick=()=>{if(dups&&!confirm('Duplicates remain. Export anyway?'))return;download('cleaned_'+S.fileName,toCSV(S.headers,S.work.map(r=>r.cells)))};
+ $('#ex2').onclick=()=>download('change_log.csv',toCSV(['SourceLine','RecordID','Column','OriginalValue','NewValue','Method','Reason'],S.log.map(l=>[l.line,l.id,l.column,l.from,l.to,l.method,l.reason])));
+ $('#ex3').onclick=()=>download('original_'+S.fileName,toCSV(S.headers,S.orig.map(r=>r.cells)))}
+show('data');renderAll();
+</script></body></html>
